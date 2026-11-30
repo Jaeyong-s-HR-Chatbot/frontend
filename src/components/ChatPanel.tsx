@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { sendChat, USE_MOCK } from '../api/client';
 import type { ChatMessage, Me } from '../types';
 import { DocViewer } from './DocViewer';
@@ -9,7 +9,67 @@ const SUGGESTIONS: Record<Me['role'], string[]> = {
   hr_admin: ['승진심사 기준 알려줘', '가족돌봄휴가는 며칠이야?', '병가 진단서 기준은?', '출장비 숙박 상한은?'],
 };
 
+const DOCK_KEY = 'hr_dock_width';
+const DOCK_MIN = 320;
+const dockMax = () => Math.max(DOCK_MIN, Math.min(960, window.innerWidth - 480));
+const clampDock = (w: number) => Math.round(Math.min(dockMax(), Math.max(DOCK_MIN, w)));
+
+function readDockWidth(): number | null {
+  try {
+    const v = Number(localStorage.getItem(DOCK_KEY));
+    return v > 0 ? v : null;
+  } catch { return null; }
+}
+
+/** 챗봇 패널 왼쪽 가장자리를 끌어서 너비를 바꿔요. 더블클릭하면 기본 너비로 돌아가요. */
+function useDockWidth() {
+  const [width, setWidth] = useState<number | null>(readDockWidth);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    // 창 크기가 바뀌어도 본문이 너무 좁아지지 않게 다시 맞춰요
+    const apply = () => {
+      if (width == null) root.style.removeProperty('--dock-w');
+      else root.style.setProperty('--dock-w', `${clampDock(width)}px`);
+    };
+    apply();
+    try {
+      if (width == null) localStorage.removeItem(DOCK_KEY); else localStorage.setItem(DOCK_KEY, String(width));
+    } catch { /* 저장 못 해도 이번 화면에선 동작 */ }
+    window.addEventListener('resize', apply);
+    return () => window.removeEventListener('resize', apply);
+  }, [width]);
+
+  function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    e.preventDefault();
+    const handle = e.currentTarget;
+    handle.setPointerCapture(e.pointerId);
+    document.body.classList.add('resizing');
+    const move = (ev: PointerEvent) => setWidth(clampDock(window.innerWidth - ev.clientX));
+    const up = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+      handle.removeEventListener('pointercancel', up);
+      document.body.classList.remove('resizing');
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  }
+
+  function onKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
+    const step = e.shiftKey ? 80 : 20;
+    const cur = width ?? (e.currentTarget.parentElement?.getBoundingClientRect().width ?? 480);
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setWidth(clampDock(cur + step)); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setWidth(clampDock(cur - step)); }
+    else if (e.key === 'Home' || e.key === 'Escape') { e.preventDefault(); setWidth(null); }
+  }
+
+  return { width, onPointerDown, onKeyDown, reset: () => setWidth(null) };
+}
+
 export function ChatPanel({ me }: { me: Me }) {
+  const dock = useDockWidth();
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 0, from: 'bot', text: `안녕하세요, ${me.name} 님. 연차, 수당, 출장, 교육, 복리후생 규정을 물어보시면 근거 조문과 함께 알려드려요.` },
   ]);
@@ -47,6 +107,19 @@ export function ChatPanel({ me }: { me: Me }) {
 
   return (
     <section className="dock" aria-label="HR 챗봇">
+      <div
+        className="dock-resize"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="챗봇 패널 너비 조절 (더블클릭하면 기본값)"
+        aria-valuenow={dock.width ?? undefined}
+        aria-valuemin={DOCK_MIN}
+        tabIndex={0}
+        title="끌어서 너비 조절 · 더블클릭하면 기본값"
+        onPointerDown={dock.onPointerDown}
+        onDoubleClick={dock.reset}
+        onKeyDown={dock.onKeyDown}
+      />
       <header>
         <div className="bot">
           <svg viewBox="0 0 24 24" fill="none" stroke="#F2A516" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
