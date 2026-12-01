@@ -66,7 +66,16 @@ export interface FormRef {
   /** 규정상 서식 번호 (예: 별지 제5호서식) */
   code?: string;
   /** 내려받을 주소. 없으면 카드만 보여요 */
-  url?: string;
+  url?: string | null;
+  /** 서버 서식 id (예: r03:별지 1). pages와 함께 오면 서식 보기로 원본 쪽을 볼 수 있어요 */
+  form_id?: string;
+  /** 서식 보기로 볼 수 있는 원본 쪽 그림 수 */
+  pages?: number;
+  /** 연결 근거 조문 */
+  citation?: string | null;
+  /** 원본 규정 파일과 쪽 번호 */
+  source_file?: string | null;
+  page?: number | null;
 }
 
 export interface ChatMessage {

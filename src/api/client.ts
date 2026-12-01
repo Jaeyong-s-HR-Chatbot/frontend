@@ -97,6 +97,23 @@ export async function sendChat(message: string): Promise<ChatResponse> {
 }
 
 /**
+ * GET /forms/{form_id}/pages/{n} → 별지 서식 n번째 쪽 그림 (PNG)
+ * 토큰을 헤더로 보내야 해서 <img src>로 바로 못 쓰고, 받아서 화면용 주소(blob URL)로 바꿔요. 다 쓰면 URL.revokeObjectURL.
+ */
+export async function fetchFormPage(formId: string, n: number): Promise<string> {
+  const token = getToken();
+  const res = await fetch(`${API_URL}/forms/${encodeURIComponent(formId)}/pages/${n}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (res.status === 401) {
+    setToken(null);
+    throw new Error('로그인이 만료됐어요. 다시 로그인해 주세요.');
+  }
+  if (!res.ok) throw new Error(`서버 응답 오류 (${res.status})`);
+  return URL.createObjectURL(await res.blob());
+}
+
+/**
  * GET /documents/{doc_id} → 사용자 보안등급에 맞게 가공된 문서
  * 등급 확인과 가공은 서버에서 해요. 원본을 볼 수 있는 등급이면 원본이 와요.
  */

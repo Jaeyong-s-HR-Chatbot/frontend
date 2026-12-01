@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { sendChat, USE_MOCK } from '../api/client';
-import type { ChatMessage, Me } from '../types';
+import type { ChatMessage, FormRef, Me } from '../types';
 import { DocViewer } from './DocViewer';
+import { FormViewer } from './FormViewer';
 import { Icon } from './Icon';
 
 const ASK_EVENT = 'hr-chat-ask';
@@ -84,6 +85,7 @@ export function ChatPanel({ me }: { me: Me }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [openDoc, setOpenDoc] = useState<string | null>(null);
+  const [openForm, setOpenForm] = useState<(FormRef & { form_id: string; pages: number }) | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
 
@@ -180,6 +182,15 @@ export function ChatPanel({ me }: { me: Me }) {
                           <span className="t"><b>{f.title}</b>{f.code && <small>{f.code}</small>}</span>
                         </>
                       );
+                      const { form_id, pages } = f;
+                      if (form_id && pages) {
+                        return (
+                          <button key={f.title} type="button" className="form" onClick={() => setOpenForm({ ...f, form_id, pages })}
+                            aria-label={`${f.title} 서식 보기`}>
+                            {body}<span className="go">서식 보기</span>
+                          </button>
+                        );
+                      }
                       return f.url
                         ? <a key={f.title} className="form" href={f.url} download>{body}</a>
                         : <div key={f.title} className="form">{body}</div>;
@@ -233,6 +244,7 @@ export function ChatPanel({ me }: { me: Me }) {
       </form>
 
       {openDoc && <DocViewer docId={openDoc} me={me} onClose={() => setOpenDoc(null)} />}
+      {openForm && <FormViewer form={openForm} onClose={() => setOpenForm(null)} />}
     </section>
   );
 }
