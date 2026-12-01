@@ -1,4 +1,4 @@
-import type { Approval, ChatLog } from '../types';
+import type { Approval, ChatLog, ChatLogStats } from '../types';
 
 // 인사팀 화면용 예시 결재·챗봇 로그. 사람과 사연은 DB 데모 계정(demo_personas.json)에 맞췄어요.
 // R018845, R018846 은 DB requests.csv 에 실제로 '대기' 상태로 들어 있는 신청이에요.
@@ -79,18 +79,27 @@ export const APPROVALS: Approval[] = [
 ];
 
 export const CHAT_LOGS: ChatLog[] = [
-  { id: 1, at: '11/17 09:12', dept: '신호팀', category: '생애이벤트', question: '결혼하면 경조금 얼마야?', refused: true, citations: [] },
-  { id: 2, at: '11/17 09:05', dept: '승무1사업소', category: '생애이벤트', question: '배우자 출산휴가 나눠서 쓸 수 있어?', refused: false, citations: ['취업규칙 제57조'] },
-  { id: 3, at: '11/17 08:51', dept: '전력팀', category: '출장', question: '출장 한 달 넘으면 일비 줄어?', refused: false, citations: ['여비 및 시험수당 지급세칙 제12조'] },
-  { id: 4, at: '11/17 08:40', dept: '역무1센터', category: '근태관리', question: '입사 1년 안 됐는데 연차 몇 개야?', refused: false, citations: ['취업규칙 제23조'] },
-  { id: 5, at: '11/16 22:17', dept: '차량2사업소', category: '근태관리', question: '감기로 이틀 쉬면 진단서 내야 돼?', refused: false, citations: ['취업규칙 제25조'] },
-  { id: 6, at: '11/16 18:03', dept: '재무팀', category: '기타 복리후생', question: '주택자금 대출 지원 있어?', refused: true, citations: [] },
-  { id: 7, at: '11/16 15:44', dept: '운전계획팀', category: '생애이벤트', question: '임금피크제 적용되면 연봉 얼마나 줄어?', refused: false, citations: ['임금피크제 운영 내규 제4조'] },
-  { id: 8, at: '11/16 14:20', dept: '고객서비스팀', category: '생애이벤트', question: '육아휴직 중에 급여 나와?', refused: false, citations: ['보수규정 제28조'] },
-  { id: 9, at: '11/16 11:09', dept: '승무2사업소', category: '수당', question: '교번근무 야간수당 계산 방법', refused: false, citations: ['보수규정 시행세칙 제31조', '별표 9'] },
-  { id: 10, at: '11/16 10:32', dept: '궤도팀', category: '교육', question: '법정교육 안 들으면 어떻게 돼?', refused: false, citations: ['교육훈련규정 제15조'] },
-  { id: 11, at: '11/15 17:55', dept: '신호팀', category: '생애이벤트', question: '결혼 휴가 주말 포함이야?', refused: true, citations: [] },
-  { id: 12, at: '11/15 16:12', dept: '차량1사업소', category: '수당', question: '둘째 생기면 가족수당 얼마 더 받아?', refused: false, citations: ['보수규정 시행세칙 제24조', '별표 17'] },
-  { id: 13, at: '11/15 13:48', dept: '종합관제팀', category: '수당', question: '사내 동호회 지원금 있어?', refused: true, citations: [] },
-  { id: 14, at: '11/15 09:30', dept: '역무3센터', category: '출장', question: '광역시 1박 2일 출장비는?', refused: false, citations: ['여비 및 시험수당 지급세칙 제7조', '별표 2'] },
+  { id: 1, at: '2026-11-17T09:12:00+09:00', dept: '신호팀', category: '생애이벤트', question: '결혼하면 경조금 얼마야?', refused: true, citations: [], flagged: false },
+  { id: 2, at: '2026-11-17T09:05:00+09:00', dept: '승무1사업소', category: '생애이벤트', question: '배우자 출산휴가 나눠서 쓸 수 있어?', refused: false, citations: ['취업규칙 제57조'], flagged: false },
+  { id: 3, at: '2026-11-17T08:51:00+09:00', dept: '전력팀', category: '출장', question: '출장 한 달 넘으면 일비 줄어?', refused: false, citations: ['여비 및 시험수당 지급세칙 제12조'], flagged: false },
+  { id: 4, at: '2026-11-17T08:40:00+09:00', dept: '역무1센터', category: '근태관리', question: '입사 1년 안 됐는데 연차 몇 개야?', refused: false, citations: ['취업규칙 제23조'], flagged: false },
+  { id: 5, at: '2026-11-16T22:17:00+09:00', dept: '차량2사업소', category: '근태관리', question: '감기로 이틀 쉬면 진단서 내야 돼?', refused: false, citations: ['취업규칙 제25조'], flagged: false },
+  { id: 6, at: '2026-11-16T18:03:00+09:00', dept: '재무팀', category: '기타 복리후생', question: '주택자금 대출 지원 있어?', refused: true, citations: [], flagged: false },
+  { id: 7, at: '2026-11-16T15:44:00+09:00', dept: '운전계획팀', category: '생애이벤트', question: '임금피크제 적용되면 연봉 얼마나 줄어?', refused: false, citations: ['임금피크제 운영 내규 제4조'], flagged: false },
+  { id: 8, at: '2026-11-16T14:20:00+09:00', dept: '고객서비스팀', category: '생애이벤트', question: '육아휴직 중에 급여 나와?', refused: false, citations: ['보수규정 제28조'], flagged: false },
+  { id: 9, at: '2026-11-16T11:09:00+09:00', dept: '승무2사업소', category: '수당', question: '교번근무 야간수당 계산 방법', refused: false, citations: ['보수규정 시행세칙 제31조', '별표 9'], flagged: false },
+  { id: 10, at: '2026-11-16T10:32:00+09:00', dept: '궤도팀', category: '교육', question: '법정교육 안 들으면 어떻게 돼?', refused: false, citations: ['교육훈련규정 제15조'], flagged: false },
+  { id: 11, at: '2026-11-15T17:55:00+09:00', dept: '신호팀', category: '생애이벤트', question: '결혼 휴가 주말 포함이야?', refused: true, citations: [], flagged: false },
+  { id: 12, at: '2026-11-15T16:12:00+09:00', dept: '차량1사업소', category: '수당', question: '둘째 생기면 가족수당 얼마 더 받아?', refused: false, citations: ['보수규정 시행세칙 제24조', '별표 17'], flagged: false },
+  { id: 13, at: '2026-11-15T13:48:00+09:00', dept: '종합관제팀', category: '수당', question: '사내 동호회 지원금 있어?', refused: true, citations: [], flagged: false },
+  { id: 14, at: '2026-11-15T09:30:00+09:00', dept: '역무3센터', category: '출장', question: '광역시 1박 2일 출장비는?', refused: false, citations: ['여비 및 시험수당 지급세칙 제7조', '별표 2'], flagged: false },
 ];
+
+/** 예시 모드 챗봇 통계 (GET /admin/chat-logs/stats 모양) */
+export const CHAT_STATS: ChatLogStats = {
+  today: 57, yesterday: 45, thisWeek: 380, refusedRate: 0.06, refusedThisWeek: 4, flagged: 0,
+  categoriesThisWeek: [
+    { label: '근태관리', n: 112 }, { label: '수당', n: 83 }, { label: '출장', n: 68 },
+    { label: '기타 복리후생', n: 49 }, { label: '생애이벤트', n: 43 }, { label: '교육', n: 25 },
+  ],
+};

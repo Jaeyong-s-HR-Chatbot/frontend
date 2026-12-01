@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { sendChat, USE_MOCK } from '../api/client';
-import type { ChatMessage, FormRef, Me } from '../types';
+import { LEVEL_LABEL, type ChatMessage, type FormRef, type Me } from '../types';
 import { DocViewer } from './DocViewer';
 import { FormViewer } from './FormViewer';
 import { Icon } from './Icon';
@@ -212,7 +212,7 @@ export function ChatPanel({ me }: { me: Me }) {
                         </span>
                         <div className="t">
                           <b>{d.title}</b>
-                          <small>{d.confidential && d.view !== 'original' && <span className="lv sec">보안</span>}{d.view === 'original' ? '원본 열람 가능' : '보안등급에 맞춰 일부 가림'}</small>
+                          <small>{d.confidential && d.view !== 'original' && <span className="lv sec">보안</span>}{d.view === 'original' ? '원본 열람 가능' : `보안등급에 맞춰 일부 가림${d.level ? ` · ${LEVEL_LABEL[d.level]} 이상 원본` : ''}`}</small>
                         </div>
                         <button type="button" onClick={() => setOpenDoc(d.doc_id)} aria-label={`${d.title} 문서 보기`}>문서 보기</button>
                       </div>

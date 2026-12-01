@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { REGULATIONS } from '../../api/hrData';
+import { fetchChatLogStats, listRegulations } from '../../api/client';
+import { useLoad } from '../../api/useLoad';
 import { Icon } from '../../components/Icon';
 import type { HrProps } from './props';
 import { Chips, PageTop, SearchBox } from './ui';
 
 type Tier = '전체' | '핵심' | '보조';
-const CATS = ['전체', ...Array.from(new Set(REGULATIONS.map((r) => r.category)))];
 
 /** 검색되는 조각 비율이 이보다 낮으면 경고 */
 const LOW = 0.6;
@@ -15,14 +15,18 @@ export function Regulations({ go, notify }: HrProps) {
   const [tier, setTier] = useState<Tier>('전체');
   const [cat, setCat] = useState('전체');
   const [indexing, setIndexing] = useState<string | null>(null);
+  const regs = useLoad(listRegulations, []);
+  const stats = useLoad(fetchChatLogStats, []);
+  const REGULATIONS = useMemo(() => regs.data ?? [], [regs.data]);
+  const CATS = useMemo(() => ['전체', ...Array.from(new Set(REGULATIONS.map((r) => r.category)))], [REGULATIONS]);
 
   const rows = useMemo(() => REGULATIONS.filter((r) =>
     (tier === '전체' || r.tier === tier) && (cat === '전체' || r.category === cat) && (!q.trim() || r.name.includes(q.trim())),
-  ).sort((a, b) => b.effective.localeCompare(a.effective)), [q, tier, cat]);
+  ).sort((a, b) => b.effective.localeCompare(a.effective)), [REGULATIONS, q, tier, cat]);
 
   const chunks = REGULATIONS.reduce((s, r) => s + r.chunks, 0);
   const searchable = REGULATIONS.reduce((s, r) => s + r.searchable, 0);
-  const low = REGULATIONS.filter((r) => r.searchable / r.chunks < LOW);
+  const low = REGULATIONS.filter((r) => r.chunks > 0 && r.searchable / r.chunks < LOW);
 
   function reindex(id: string, name: string) {
     setIndexing(id);
@@ -31,13 +35,13 @@ export function Regulations({ go, notify }: HrProps) {
 
   return (
     <>
-      <PageTop title="규정 관리" sub="챗봇이 답할 때 찾아보는 사내규정 목록이에요 · DB data/regs 기준" search={<SearchBox value={q} onChange={setQ} placeholder="규정 이름 검색" />} />
+      <PageTop title="규정 관리" sub="챗봇이 답할 때 찾아보는 사내규정 목록이에요" search={<SearchBox value={q} onChange={setQ} placeholder="규정 이름 검색" />} />
 
       <div className="grid">
         <div className="card span3 kpi"><div className="label">등록 규정</div><div className="val">{REGULATIONS.length}<small>개</small></div><div className="sub">핵심 {REGULATIONS.filter((r) => r.tier === '핵심').length} · 보조 {REGULATIONS.filter((r) => r.tier === '보조').length}</div></div>
-        <div className="card span3 kpi"><div className="label">검색되는 조문 조각</div><div className="val">{Math.round((searchable / chunks) * 100)}<small>%</small></div><div className="sub">{searchable.toLocaleString()} / {chunks.toLocaleString()}개</div></div>
+        <div className="card span3 kpi"><div className="label">검색되는 조문 조각</div><div className="val">{chunks ? Math.round((searchable / chunks) * 100) : '–'}<small>%</small></div><div className="sub">{searchable.toLocaleString()} / {chunks.toLocaleString()}개</div></div>
         <div className="card span3 kpi"><div className="label">색인 점검 필요</div><div className="val">{low.length}<small>개</small></div><div className="sub">검색되는 조각 {LOW * 100}% 미만</div></div>
-        <button type="button" className="card span3 kpi click" onClick={() => go('chatlogs')}><div className="label">규정에 없는 질문</div><div className="val">4<small>건</small></div><div className="sub">이번 주 · 챗봇 로그에서 보기</div></button>
+        <button type="button" className="card span3 kpi click" onClick={() => go('chatlogs')}><div className="label">규정에 없는 질문</div><div className="val">{stats.data?.refusedThisWeek ?? '–'}<small>건</small></div><div className="sub">이번 주 · 챗봇 로그에서 보기</div></button>
 
         <div className="card span12">
           <div className="toolbar">
@@ -52,7 +56,7 @@ export function Regulations({ go, notify }: HrProps) {
               <thead><tr><th>규정</th><th>구분</th><th>분야</th><th>시행일</th><th>검색 가능 조각</th><th /></tr></thead>
               <tbody>
                 {rows.map((r) => {
-                  const pct = Math.round((r.searchable / r.chunks) * 100);
+                  const pct = r.chunks ? Math.round((r.searchable / r.chunks) * 100) : 0;
                   return (
                     <tr key={r.id}>
                       <td className="wrap"><b className="fw">{r.name}</b><small className="block mono">{r.file.toUpperCase()}</small></td>
@@ -66,6 +70,9 @@ export function Regulations({ go, notify }: HrProps) {
                     </tr>
                   );
                 })}
+                {regs.loading && <tr><td colSpan={6} className="empty">불러오는 중…</td></tr>}
+                {regs.error && <tr><td colSpan={6} className="empty">{regs.error}</td></tr>}
+                {!regs.loading && !regs.error && rows.length === 0 && <tr><td colSpan={6} className="empty">조건에 맞는 규정이 없어요.</td></tr>}
               </tbody>
             </table>
           </div>

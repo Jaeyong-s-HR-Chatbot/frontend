@@ -1,29 +1,27 @@
 import { useState } from 'react';
+import { fetchChatLogStats } from '../api/client';
 import { HEADCOUNT_BY_HQ } from '../api/hrData';
+import { useLoad } from '../api/useLoad';
 import { Icon } from '../components/Icon';
 import type { Approval } from '../types';
-import type { HrPage } from './hr/format';
+import { pct, type HrPage } from './hr/format';
 import { PageTop, RejectDialog } from './hr/ui';
 import type { HrProps } from './hr/props';
 
-// 목업: 숫자와 목록은 모두 예시 데이터예요 (인원은 DB 데모 데이터 기준)
-const CATEGORIES = [
-  { label: '근태관리', n: 112 },
-  { label: '수당', n: 83 },
-  { label: '출장', n: 68 },
-  { label: '기타 복리후생', n: 49 },
-  { label: '생애이벤트', n: 43 },
-  { label: '교육', n: 25 },
-];
+// 챗봇 카드(오늘 질문·근거 없음·질문 분야)는 서버 통계(/admin/chat-logs/stats)예요.
+// 결재·휴직자·본부별 인원·할 일은 목업이에요 (인원은 DB 데모 데이터 기준)
 
 const ACTIVE = Object.values(HEADCOUNT_BY_HQ).reduce((a, b) => a + b, 0);
 
 export function HrDashboard({ today, approvals, decide, go }: HrProps & { today: string }) {
   const [rejecting, setRejecting] = useState<Approval | null>(null);
+  const { data: s } = useLoad(fetchChatLogStats, []);
+  const CATEGORIES = s?.categoriesThisWeek ?? [];
+  const diff = s ? s.today - s.yesterday : 0;
   const pending = approvals.filter((a) => a.status === '대기');
   const todayCount = pending.filter((a) => a.createdAt === '2026-11-17').length;
   const flagged = pending.filter((a) => !a.check.ok).length;
-  const max = Math.max(...CATEGORIES.map((c) => c.n));
+  const max = Math.max(1, ...CATEGORIES.map((c) => c.n));
   const hqMax = Math.max(...Object.values(HEADCOUNT_BY_HQ));
   const link = (page: HrPage, text: string) => <button type="button" className="more link" onClick={() => go(page)}>{text}</button>;
 
@@ -37,10 +35,10 @@ export function HrDashboard({ today, approvals, decide, go }: HrProps & { today:
           <div className="sub">오늘 들어온 {todayCount}건 · 규정 확인 필요 {flagged}건</div>
         </button>
         <button type="button" className="card span3 kpi click" onClick={() => go('chatlogs')}>
-          <div className="label">오늘 챗봇 질문</div><div className="val">57<small>건</small></div><div className="sub">어제보다 12건 많음</div>
+          <div className="label">오늘 챗봇 질문</div><div className="val">{s?.today ?? '–'}<small>건</small></div><div className="sub">{s ? (diff === 0 ? '어제와 같음' : `어제보다 ${Math.abs(diff)}건 ${diff > 0 ? '많음' : '적음'}`) : '불러오는 중'}</div>
         </button>
         <button type="button" className="card span3 kpi click" onClick={() => go('chatlogs')}>
-          <div className="label">근거 없음 응답</div><div className="val">6<small>%</small></div><div className="sub">규정에 없는 질문 4건</div>
+          <div className="label">근거 없음 응답</div><div className="val">{s ? pct(s.refusedRate) : '–'}<small>%</small></div><div className="sub">{s ? `이번 주 규정에 없는 질문 ${s.refusedThisWeek}건` : '불러오는 중'}</div>
         </button>
         <button type="button" className="card span3 kpi click" onClick={() => go('attendance')}>
           <div className="label">휴직자</div><div className="val">8<small>명</small></div><div className="sub">육아휴직 복직 예정 1명</div>
@@ -78,6 +76,7 @@ export function HrDashboard({ today, approvals, decide, go }: HrProps & { today:
                 <span className="n">{c.n}</span>
               </div>
             ))}
+            {s && CATEGORIES.length === 0 && <p className="empty">이번 주 질문이 아직 없어요.</p>}
           </div>
         </div>
 
@@ -104,7 +103,7 @@ export function HrDashboard({ today, approvals, decide, go }: HrProps & { today:
         </div>
 
         <div className="card span12">
-          <div className="notice"><Icon name="alert" /><div><b>규정에 없는 질문</b> · 경조금·결혼 휴가, 주택자금 지원 문의가 이번 주 4건 들어왔어요. 규정 보완이 필요한지 검토해 주세요.</div></div>
+          <div className="notice"><Icon name="alert" /><div><b>규정에 없는 질문</b> · 이번 주 근거 조문을 못 찾은 질문이 {s?.refusedThisWeek ?? '–'}건 들어왔어요. {link('chatlogs', '챗봇 로그')}에서 규정 보완이 필요한지 검토해 주세요.</div></div>
         </div>
       </div>
 
