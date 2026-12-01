@@ -213,12 +213,46 @@ export interface Approval {
   reason?: string;
 }
 
+/** 챗봇 대화 로그 한 줄 (GET /admin/chat-logs). 질문은 가려진 질문, 사람은 부서까지만 */
 export interface ChatLog {
   id: number;
+  /** ISO 8601 (예: 2026-11-17T09:12:00+09:00) */
   at: string;
-  dept: string;
-  category: string;
+  /** 민감 질문 등은 부서를 저장하지 않아 null */
+  dept: string | null;
+  /** 규정 분야 (인용 조문의 문서 분야). 본인 조회·거절 등 인용이 없으면 null */
+  category: string | null;
   question: string;
   refused: boolean;
   citations: string[];
+  /** 규정 보완 요청 표시 */
+  flagged: boolean;
+}
+
+export interface ChatLogPage {
+  items: ChatLog[];
+  total: number;
+  /** 분야 필터 목록 */
+  categories: string[];
+}
+
+export interface ChatLogQuery {
+  refused?: boolean;
+  category?: string;
+  q?: string;
+  page?: number;
+  size?: number;
+}
+
+/** GET /admin/chat-logs/stats */
+export interface ChatLogStats {
+  today: number;
+  yesterday: number;
+  thisWeek: number;
+  /** 이번 주 근거 없음 비율 0~1 */
+  refusedRate: number;
+  refusedThisWeek: number;
+  /** 규정 보완 요청 표시한 질문 수 */
+  flagged: number;
+  categoriesThisWeek: { label: string; n: number }[];
 }

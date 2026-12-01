@@ -1,4 +1,6 @@
-import type { ChatResponse, DocumentMeta, DocumentView, Me, Role, UploadInput } from '../types';
+import type { ChatLogPage, ChatLogQuery, ChatLogStats, ChatResponse, DocumentMeta, DocumentView, Me, Regulation, Role, UploadInput } from '../types';
+import { REGULATIONS } from './hrData';
+import { CHAT_LOGS, CHAT_STATS } from './hrMock';
 import { MOCK_ACCOUNTS, MOCK_PASSWORD, MOCK_USERS, mockChat, mockDeleteDocument, mockDocument, mockListDocuments, mockUploadDocument } from './mock';
 
 // .env 의 VITE_API_URL 이 비어 있거나 VITE_USE_MOCK=true 면 가짜 데이터로 동작해요.
@@ -171,4 +173,62 @@ export async function deleteDocument(docId: string): Promise<void> {
     return mockDeleteDocument(docId);
   }
   await request<void>(`/documents/${encodeURIComponent(docId)}`, { method: 'DELETE' });
+}
+
+// ---------------------------------------------------------------- 인사팀 챗봇 관리 (/admin, hr_admin만)
+
+// 예시 모드에서 '보완 요청'을 누른 로그. 새로고침하면 사라져요.
+const mockFlagged = new Set<number>();
+
+/** GET /admin/chat-logs → 챗봇 대화 로그 (가려진 질문, 부서까지만) */
+export async function listChatLogs(query: ChatLogQuery = {}): Promise<ChatLogPage> {
+  if (USE_MOCK) {
+    await wait(250);
+    const q = query.q?.trim() ?? '';
+    const all = CHAT_LOGS.map((l) => ({ ...l, flagged: l.flagged || mockFlagged.has(l.id) }));
+    const rows = all.filter((l) =>
+      (query.refused === undefined || l.refused === query.refused) &&
+      (!query.category || l.category === query.category) &&
+      (!q || l.question.includes(q)));
+    const size = query.size ?? 50;
+    const page = query.page ?? 1;
+    const categories = Array.from(new Set(all.map((l) => l.category).filter((c): c is string => !!c))).sort();
+    return { items: rows.slice((page - 1) * size, page * size), total: rows.length, categories };
+  }
+  const params = new URLSearchParams();
+  if (query.refused !== undefined) params.set('refused', String(query.refused));
+  if (query.category) params.set('category', query.category);
+  if (query.q?.trim()) params.set('q', query.q.trim());
+  if (query.page) params.set('page', String(query.page));
+  if (query.size) params.set('size', String(query.size));
+  const qs = params.toString();
+  return request<ChatLogPage>(`/admin/chat-logs${qs ? `?${qs}` : ''}`);
+}
+
+/** GET /admin/chat-logs/stats → 오늘·이번 주 질문 수, 근거 없음 비율, 분야별 건수 */
+export async function fetchChatLogStats(): Promise<ChatLogStats> {
+  if (USE_MOCK) {
+    await wait(200);
+    return { ...CHAT_STATS, flagged: CHAT_STATS.flagged + mockFlagged.size };
+  }
+  return request<ChatLogStats>('/admin/chat-logs/stats');
+}
+
+/** POST /admin/chat-logs/{id}/flag → 근거 없음 질문을 규정 보완 검토 대상으로 표시 */
+export async function flagChatLog(id: number): Promise<void> {
+  if (USE_MOCK) {
+    await wait(150);
+    mockFlagged.add(id);
+    return;
+  }
+  await request<{ id: number; flagged: boolean }>(`/admin/chat-logs/${id}/flag`, { method: 'POST' });
+}
+
+/** GET /admin/regulations → 챗봇이 검색하는 사내규정 목록 */
+export async function listRegulations(): Promise<Regulation[]> {
+  if (USE_MOCK) {
+    await wait(200);
+    return REGULATIONS;
+  }
+  return request<Regulation[]>('/admin/regulations');
 }
