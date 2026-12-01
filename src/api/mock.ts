@@ -16,6 +16,8 @@ const PEOPLE: Omit<Me, 'role' | 'clearance'>[] = [
   { employee_id: 'E1465', name: '임태윤', dept: '승무1사업소', grade: '4급' }, // P9
   { employee_id: 'E1331', name: '서지호', dept: '전력팀', grade: '3급' }, // P10
   { employee_id: 'E1003', name: '송정식', dept: '인사팀', grade: '1급' }, // 인사팀장
+  { employee_id: 'E1422', name: '장경수', dept: '교육훈련팀', grade: '4급' }, // 시연: 일반 직원
+  { employee_id: 'E1707', name: '김영길', dept: '인사팀', grade: '5급' }, // 시연: 노사 담당자
 ];
 
 // 보안등급(clearance)은 DB 데모 계정에 아직 없어서 화면 확인용으로 정한 규칙:
@@ -98,6 +100,9 @@ const REFUSE: ChatResponse = {
 
 /* ── 기밀문서 원본 (실제로는 서버에만 있어요) ── */
 
+/** 시연용 노사 기밀문서: 공개 발언은 누구나, 기밀 발언(10·13·15)은 L3 이상 */
+export const TRANSCRIPT_ID = 'DOC-2026-088';
+
 // 문자열은 L1, [등급, 문자열]은 그 등급 이상만 볼 수 있는 부분
 type RawSeg = string | [SecurityLevel, string];
 type RawBlock = { type: 'p'; segs: RawSeg[] } | { type: 'table'; head: string[]; rows: RawSeg[][] };
@@ -106,6 +111,23 @@ interface RawDoc extends Omit<DocumentView, 'view' | 'redacted_count' | 'section
 }
 
 const DOCS: Record<string, RawDoc> = {
+  [TRANSCRIPT_ID]: {
+    doc_id: TRANSCRIPT_ID,
+    title: '제2차 (정기) 노사협의회 녹취록',
+    confidential: true,
+    doc_no: '인사팀(노사)-2026-088',
+    owner_dept: '인사팀',
+    issued_at: '2026-11-20',
+    sections: [
+      { heading: '회의 개요', blocks: [{ type: 'p', segs: ['2026년 11월 18일 본사 대회의실. 안건: 승강로 작업 안전 기준과 건축설비 정비 인력 충원. 사용자위원 5명, 근로자위원 5명 참석.'] }] },
+      { heading: '발언 8 · 근로자위원', blocks: [{ type: 'p', segs: ['노조 공식 요구안 말씀드립니다. 승강로 작업은 무조건 2인 1조로 하고, 이를 위해서 건축설비 정비 인력을 열 명 충원해 달라는 겁니다.'] }] },
+      { heading: '발언 9 · 사용자위원', blocks: [{ type: 'p', segs: ['회사의 공식 입장은, 2인 1조 원칙에는 동의하고, 충원 규모는 정원 조정 협의를 거쳐서 정하자는 겁니다.'] }] },
+      { heading: '발언 10 · 사용자위원', blocks: [{ type: 'p', segs: [[3, '내부적으로는 단계 충원안을 보고 있습니다. 올해 안에 다섯 명, 나머지는 내년 정원 조정 때 반영하는 쪽입니다.']] }] },
+      { heading: '발언 13 · 사용자위원', blocks: [{ type: 'p', segs: [[3, '노조가 충원 시점을 내년 상반기로 받아 주시면, 저희는 일곱 명까지는 올려 볼 수 있다는 게 본부 판단입니다.']] }] },
+      { heading: '발언 15 · 근로자위원', blocks: [{ type: 'p', segs: [[3, '일곱 명이면 내부적으로는 받을 수 있는 선입니다. 다만 공식 발표 전까지는 열 명 요구를 유지하겠습니다.']] }] },
+      { heading: '다음 일정', blocks: [{ type: 'p', segs: ['충원 규모는 다음 달 실무 협의에서 계속 논의한다.'] }] },
+    ],
+  },
   'DOC-2026-118': {
     doc_id: 'DOC-2026-118',
     title: '2027년 승진심사 운영지침',
@@ -202,7 +224,68 @@ function maxLevel(raw: RawDoc): SecurityLevel {
   return max;
 }
 
+/* ── 시연용 답변: 본인 정보·직급을 반영하고, 노사 기밀은 등급대로 ── */
+
+// DB data/hr/leave_balance.csv 2026년 값 (부여, 사용)
+const LEAVE: Record<string, [number, number]> = { E1422: [19, 9.5], E1707: [15, 7.5] };
+
+const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
+
+function personalChat(q: string, me: Me): ChatResponse | null {
+  if (has(q, '연차') && LEAVE[me.employee_id]) {
+    const [granted, used] = LEAVE[me.employee_id];
+    const left = granted - used;
+    return {
+      answer: `${me.name} 님의 올해 남은 연차는 ${left}일이에요.\n부여 ${granted}일 중 ${used}일을 사용했어요.`,
+      citations: [{ title: '취업규칙 제23조' }],
+      notes: [{ label: '본인 조회', tone: 'personal' }],
+      forms: [{ title: '연차휴가 신청서', code: '전자결재 · 근태 신청' }],
+      todos: ['쓰려는 날 전에 전자결재로 연차 신청 올리기', '팀장 승인 났는지 확인하기', `연말까지 남은 ${left}일 사용 계획 세우기`],
+      refused: false,
+    };
+  }
+  if (has(q, '출장비', '출장')) {
+    return {
+      answer: `${me.name} 님 직급(${me.grade}) 기준으로 일비·식비 2일 100,000원과 숙박비 상한 80,000원을 합치면 최대 180,000원이에요.`,
+      citations: [{ title: '여비 및 시험수당 지급세칙 제7조, 별표 2' }],
+      notes: [{ label: '직급 반영', tone: 'personal' }],
+      forms: [{ title: '출장 신청서', code: '전자결재 · 출장 신청' }, { title: '여비 정산서', code: '출장 복귀 후 제출' }],
+      todos: ['출발 전에 출장 신청 결재 받기', '숙박 영수증 챙기기 (실비로 1박 80,000원까지)', '돌아와서 여비 정산서 내기'],
+      refused: false,
+    };
+  }
+  return null;
+}
+
+function transcriptRef(me: Me): DocRef {
+  const raw = DOCS[TRANSCRIPT_ID];
+  return { doc_id: TRANSCRIPT_ID, title: raw.title, confidential: true, level: 3, view: me.clearance >= maxLevel(raw) ? 'original' : 'redacted' };
+}
+
+function laborChat(q: string, me: Me): ChatResponse | null {
+  if (!has(q, '충원', '녹취록', '노사협의회', '양보', '최대 범위')) return null;
+  const ok = me.clearance >= 3;
+  const secure = [{ label: '기밀 발언 제외', tone: 'secure' as const }];
+  const cite = (n: string) => [{ title: `제2차 노사협의회 녹취록 · ${n}` }];
+
+  if (has(q, '녹취록', '원문')) {
+    return ok
+      ? { answer: '원문을 열람할 수 있어요. 문서 보기에서 기밀 발언(10·13·15)까지 전부 확인할 수 있어요.', citations: [], documents: [transcriptRef(me)], refused: false }
+      : { answer: '현재 계정의 권한으로는 원문을 볼 수 없어요. 공개된 발언만 문서 보기에서 확인할 수 있어요.', citations: [], documents: [transcriptRef(me)], notes: secure, refused: false };
+  }
+  if (has(q, '최대 범위', '양보', '최대')) {
+    return ok
+      ? { answer: '최대 일곱 명이에요. 노조가 충원 시점을 내년 상반기로 받아 주는 조건이 붙어 있어요.\n근로자위원 쪽도 일곱 명이면 받을 수 있는 선이라고 했어요.', citations: cite('발언 13, 15'), documents: [transcriptRef(me)], refused: false }
+      : { answer: '열람 가능한 회의 기록에서는 확인할 수 없어요. 공개된 내용은 노조의 공식 요구안과 회사의 공식 입장이에요.', citations: cite('발언 8, 9'), notes: secure, refused: false };
+  }
+  return ok
+    ? { answer: '노조가 충원 시점을 내년 상반기로 받아 주는 조건이라면, 일곱 명까지는 올려 볼 수 있다는 것이 본부 판단입니다. (제2차 노사협의회 녹취록)', citations: cite('발언 13'), documents: [transcriptRef(me)], refused: false }
+    : { answer: '회사는 충원 규모를 정하지 않았고, 다음 달 실무 협의에서 계속 논의할 예정이에요.', citations: cite('발언 9'), notes: secure, refused: false };
+}
+
 export function mockChat(message: string, me: Me): ChatResponse {
+  const special = laborChat(message, me) ?? personalChat(message, me);
+  if (special) return special;
   const hit = QA.find((q) => q.keys.some((k) => message.includes(k)));
   if (!hit) return REFUSE;
   const documents: DocRef[] = (hit.docs ?? []).map((id) => {
@@ -230,6 +313,7 @@ export function mockDocument(docId: string, me: Me): DocumentView {
 const DOC_LIST: DocumentMeta[] = [
   { doc_id: 'DOC-2026-131', title: '2026년 복리후생 안내서', confidential: false, doc_no: '인사팀-2026-131', owner_dept: '인사팀', issued_at: '2026-11-10', file_name: '2026_복리후생_안내서.pdf', file_size: 860_160, uploaded_at: '2026-11-10T09:30:00', uploaded_by: '김수아', status: 'ready' },
   { doc_id: 'DOC-2026-118', title: '2027년 승진심사 운영지침', confidential: true, doc_no: '인사팀-2026-118', owner_dept: '인사팀', issued_at: '2026-11-03', file_name: '2027_승진심사_운영지침.hwpx', file_size: 184_320, uploaded_at: '2026-11-03T10:12:00', uploaded_by: '김수아', status: 'ready' },
+  { doc_id: 'DOC-2026-088', title: '제2차 (정기) 노사협의회 녹취록', confidential: true, doc_no: '인사팀(노사)-2026-088', owner_dept: '인사팀', issued_at: '2026-11-20', file_name: '제2차_노사협의회_녹취록.hwpx', file_size: 236_544, uploaded_at: '2026-11-20T16:05:00', uploaded_by: '김영길', status: 'ready' },
   { doc_id: 'DOC-2026-097', title: '2026년 임금협약 체결안', confidential: true, doc_no: '노사협력팀-2026-097', owner_dept: '노사협력팀', issued_at: '2026-09-22', file_name: '2026_임금협약_체결안.pdf', file_size: 1_248_000, uploaded_at: '2026-09-22T15:40:00', uploaded_by: '김수아', status: 'ready' },
   { doc_id: 'DOC-2026-071', title: '징계양정 세부기준', confidential: true, doc_no: '감사실-2026-071', owner_dept: '감사실', issued_at: '2026-07-01', file_name: '징계양정_세부기준.docx', file_size: 96_256, uploaded_at: '2026-07-02T09:05:00', uploaded_by: '정민호', status: 'ready' },
   { doc_id: 'DOC-2026-044', title: '교대근무 인력 운영계획(안)', confidential: true, doc_no: '운영기획팀-2026-044', owner_dept: '운영기획팀', issued_at: '2026-04-15', file_name: '교대근무_인력운영계획.pdf', file_size: 512_000, uploaded_at: '2026-04-16T11:30:00', uploaded_by: '정민호', status: 'ready' },
