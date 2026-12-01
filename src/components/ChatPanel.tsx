@@ -195,11 +195,13 @@ export function ChatPanel({ me }: { me: Me }) {
                 {m.documents && m.documents.length > 0 && (
                   <div className="docs">
                     {m.documents.map((d) => (
-                      <div key={d.doc_id} className="docref">
-                        <span className={`dv-ico ${d.confidential ? 'sec' : ''}`}><Icon name={d.confidential ? 'lock' : 'file'} /></span>
+                      <div key={d.doc_id} className={`docref ${d.confidential && d.view === 'original' ? 'open' : ''}`}>
+                        <span className={`dv-ico ${d.confidential ? (d.view === 'original' ? 'ok' : 'sec') : ''}`}>
+                          <Icon name={!d.confidential ? 'file' : d.view === 'original' ? 'unlock' : 'lock'} />
+                        </span>
                         <div className="t">
                           <b>{d.title}</b>
-                          <small>{d.confidential && <span className="lv sec">보안</span>}{d.view === 'original' ? '원본 열람 가능' : '보안등급에 맞춰 일부 가림'}</small>
+                          <small>{d.confidential && d.view !== 'original' && <span className="lv sec">보안</span>}{d.view === 'original' ? '원본 열람 가능' : '보안등급에 맞춰 일부 가림'}</small>
                         </div>
                         <button type="button" onClick={() => setOpenDoc(d.doc_id)} aria-label={`${d.title} 문서 보기`}>문서 보기</button>
                       </div>

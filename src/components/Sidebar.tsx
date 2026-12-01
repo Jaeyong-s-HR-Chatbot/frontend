@@ -65,7 +65,7 @@ export function Sidebar({ me, onLogout, page = 'dashboard', onNavigate, pendingC
       </div>
       <div className="me">
         <div className="av">{me.name.slice(0, 1)}</div>
-        <div className="who-text"><b>{me.name}</b><small>{me.dept} · {me.grade}</small></div>
+        <div className="who-text"><b>{me.name}</b><small>{me.duty ? `${me.employee_id} · ${me.duty}` : `${me.dept} · ${me.grade}`}</small></div>
         <button className="logout" onClick={onLogout} aria-label="로그아웃" title="로그아웃"><Icon name="logout" /></button>
       </div>
     </aside>

@@ -14,6 +14,8 @@ export interface Me {
   role: Role;
   /** 이 사람이 열람할 수 있는 최고 보안등급 */
   clearance: SecurityLevel;
+  /** 화면에 보일 담당 업무 (예: 노사 담당자). 없으면 부서·직급을 보여줘요 */
+  duty?: string;
 }
 
 /** 답변에 붙는 근거 조문 */
