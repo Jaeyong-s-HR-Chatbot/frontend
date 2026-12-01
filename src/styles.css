@@ -545,3 +545,16 @@ a.form:hover { border-color: var(--blue); }
   .dm-flow { grid-template-columns: 1fr; }
   .dm-ask .go { opacity: 1; }
 }
+
+/* 원본으로 열 수 있는 보안 문서: 열린 자물쇠 + 초록 */
+.dv-ico.ok { background: var(--ok-soft); color: var(--ok); }
+.docref.open .t small { color: var(--ok); font-weight: 600; }
+
+/* 시연 STEP 03: 담당자라도 업무 밖 문서는 열람 불가 */
+.dm-out { gap: 12px; padding: 13px 16px; border: 1.5px solid #E3A6A2; background: var(--surface); }
+.dm-out:hover { border-color: var(--bad); }
+.dm-out .ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--bad-soft); color: var(--bad); flex: none; }
+.dm-out .ico svg { width: 15px; height: 15px; }
+.dm-out .t { display: flex; flex-direction: column; gap: 2px; }
+.dm-out .t b { font-size: 12.5px; font-weight: 600; color: var(--bad); }
+.dm-out .t span { font-size: 14.5px; }

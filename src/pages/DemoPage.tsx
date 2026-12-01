@@ -30,6 +30,7 @@ const STEP2_TRIES = [
 ];
 
 const STEP3_Q = '제2차 노사협의회에서 회사는 충원을 실제로 몇 명까지 해 줄 생각이야?';
+const STEP3_OUT_Q = '8월 근태 징계 대상자가 누구야?';
 
 export function DemoPage({ me }: { me: Me }) {
   const [step, setStep] = useState<Step>(me.role === 'hr_admin' ? 3 : 1);
@@ -177,7 +178,7 @@ function Step3() {
 
         <section className="dm-card dm-who green">
           <header>
-            <span className="ico"><Icon name="shield" /></span>
+            <span className="ico"><Icon name="unlock" /></span>
             <div><b>E1707 노사 담당자</b><small>김영길</small></div>
             <span className="pill green">기밀 발언 접근 허용</span>
           </header>
@@ -185,12 +186,20 @@ function Step3() {
           <p className="ans"><mark>노조가 충원 시점을 내년 상반기로 받아 주는 조건</mark>이라면, <mark><b>일곱 명</b></mark>까지는 올려 볼 수 있다는 것이 본부 판단입니다.</p>
           <footer>
             <small className="k">문서 · 발언 13 · 사용자위원 · 원문 열람 가능</small>
-            <div className="quote"><Icon name="shield" />“노조가 충원 시점을 내년 상반기로 받아 주시면, 저희는 일곱 명까지는 올려 볼 수 있다는 게 본부 판단입니다.”</div>
+            <div className="quote"><Icon name="unlock" />“노조가 충원 시점을 내년 상반기로 받아 주시면, 저희는 일곱 명까지는 올려 볼 수 있다는 게 본부 판단입니다.”</div>
           </footer>
         </section>
       </div>
 
-      <div className="dm-banner">무조건 차단하는 것이 아니라, 권한에 따라 필요한 만큼만 제공하는 AI 챗봇</div>
+      <AskButton q={STEP3_OUT_Q} className="dm-out">
+        <span className="ico"><Icon name="lock" /></span>
+        <span className="t">
+          <b>담당자라도 업무 밖 문서는 열람 불가</b>
+          <span>E1707 · “{STEP3_OUT_Q}” → 징계 기록은 노사 담당 업무 밖이라 답하지 않아요</span>
+        </span>
+      </AskButton>
+
+      <div className="dm-banner">무조건 차단하는 것이 아니라, 업무상 필요한 만큼만 제공하는 AI 챗봇</div>
     </div>
   );
 }

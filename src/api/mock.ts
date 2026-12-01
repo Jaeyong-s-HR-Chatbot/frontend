@@ -16,8 +16,8 @@ const PEOPLE: Omit<Me, 'role' | 'clearance'>[] = [
   { employee_id: 'E1465', name: '임태윤', dept: '승무1사업소', grade: '4급' }, // P9
   { employee_id: 'E1331', name: '서지호', dept: '전력팀', grade: '3급' }, // P10
   { employee_id: 'E1003', name: '송정식', dept: '인사팀', grade: '1급' }, // 인사팀장
-  { employee_id: 'E1422', name: '장경수', dept: '교육훈련팀', grade: '4급' }, // 시연: 일반 직원
-  { employee_id: 'E1707', name: '김영길', dept: '인사팀', grade: '5급' }, // 시연: 노사 담당자
+  { employee_id: 'E1422', name: '장경수', dept: '교육훈련팀', grade: '4급', duty: '일반 직원' }, // 시연
+  { employee_id: 'E1707', name: '김영길', dept: '인사팀', grade: '5급', duty: '노사 담당자' }, // 시연
 ];
 
 // 보안등급(clearance)은 DB 데모 계정에 아직 없어서 화면 확인용으로 정한 규칙:
@@ -284,6 +284,10 @@ function laborChat(q: string, me: Me): ChatResponse | null {
 }
 
 export function mockChat(message: string, me: Me): ChatResponse {
+  // 징계 기록은 감사·징계 담당 업무라, 노사 담당자를 포함해 시연 계정 누구도 볼 수 없어요
+  if (has(message, '징계') && has(message, '대상자', '누구', '명단')) {
+    return { answer: '징계위원회 기록은 현재 계정의 열람 권한 밖이라 확인할 수 없어요.', citations: [], notes: [{ label: '업무 밖 문서', tone: 'secure' }], refused: false };
+  }
   const special = laborChat(message, me) ?? personalChat(message, me);
   if (special) return special;
   const hit = QA.find((q) => q.keys.some((k) => message.includes(k)));
