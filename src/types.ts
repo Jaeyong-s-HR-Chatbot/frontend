@@ -30,6 +30,8 @@ export interface DocRef {
   title: string;
   /** 보안 문서인지 (켜져 있으면 부분별로 등급에 따라 가려져요) */
   confidential: boolean;
+  /** 원문을 다 보려면 필요한 보안등급. 서버가 안 보내면 생략 */
+  level?: SecurityLevel;
   /** 이 사용자가 보게 될 형태: 등급이 충분하면 원본, 아니면 가공본 */
   view: 'original' | 'redacted';
 }
@@ -42,6 +44,27 @@ export interface ChatResponse {
   refused: boolean;
   /** 관련 기밀문서 (없으면 빈 배열) */
   documents?: DocRef[];
+  /** 답변을 만들 때 쓴 것 표시 (예: 본인 조회, 직급 반영, 기밀 발언 제외) */
+  notes?: AnswerNote[];
+  /** 같이 내려받을 서식 (신청서 등) */
+  forms?: FormRef[];
+  /** 챙길 일 목록 */
+  todos?: string[];
+}
+
+export interface AnswerNote {
+  label: string;
+  /** personal: 본인 정보 반영, secure: 권한 때문에 뺀 내용 있음 */
+  tone: 'personal' | 'secure';
+}
+
+/** 답변에 붙는 서식 카드 */
+export interface FormRef {
+  title: string;
+  /** 규정상 서식 번호 (예: 별지 제5호서식) */
+  code?: string;
+  /** 내려받을 주소. 없으면 카드만 보여요 */
+  url?: string;
 }
 
 export interface ChatMessage {
@@ -51,6 +74,9 @@ export interface ChatMessage {
   citations?: Citation[];
   refused?: boolean;
   documents?: DocRef[];
+  notes?: AnswerNote[];
+  forms?: FormRef[];
+  todos?: string[];
 }
 
 /**

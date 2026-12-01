@@ -1,4 +1,4 @@
-export type HrPage = 'dashboard' | 'employees' | 'approvals' | 'attendance' | 'payroll' | 'regulations' | 'chatlogs' | 'docs';
+export type HrPage = 'dashboard' | 'employees' | 'approvals' | 'attendance' | 'payroll' | 'regulations' | 'chatlogs' | 'docs' | 'demo';
 
 export const won = (n: number) => n.toLocaleString('ko-KR');
 /** 3,833,614,090 → "38.3억" */

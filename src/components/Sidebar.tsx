@@ -6,7 +6,7 @@ type NavItem = { icon: IconName; label: string; count?: number; page?: HrPage };
 
 const NAV: Record<Me['role'], NavItem[]> = {
   employee: [
-    { icon: 'home', label: '대시보드' },
+    { icon: 'home', label: '대시보드', page: 'dashboard' },
     { icon: 'cal', label: '근태·연차' },
     { icon: 'coin', label: '급여·수당' },
     { icon: 'train', label: '출장', count: 1 },
@@ -24,6 +24,9 @@ const NAV: Record<Me['role'], NavItem[]> = {
     { icon: 'log', label: '챗봇 로그', page: 'chatlogs' },
   ],
 };
+
+/** 두 역할 모두 메뉴 아래쪽에 따로 보여요 */
+const DEMO_ITEM: NavItem = { icon: 'shield', label: 'AI 챗봇 시연', page: 'demo' };
 
 interface Props {
   me: Me;
@@ -45,12 +48,12 @@ export function Sidebar({ me, onLogout, page = 'dashboard', onNavigate, pendingC
       <div className="navwrap">
         <div className="navlabel">메뉴</div>
         <nav className="nav">
-          {NAV[me.role].map((item, i) => {
-            // 인사팀 메뉴는 화면을 바꾸고, 임직원 메뉴는 목업이라 대시보드만 동작해요
-            const on = item.page ? item.page === page : i === 0;
+          {[...NAV[me.role], DEMO_ITEM].map((item) => {
+            // 화면이 있는 메뉴(page)만 이동해요. 임직원의 나머지 메뉴는 아직 목업이에요
+            const on = item.page === page;
             const count = item.page === 'approvals' ? pendingCount : item.count;
             return (
-              <a key={item.label} href="#" className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}
+              <a key={item.label} href="#" className={`${on ? 'on' : ''} ${item === DEMO_ITEM ? 'sep' : ''}`} aria-current={on ? 'page' : undefined}
                 onClick={(e) => { e.preventDefault(); if (item.page) onNavigate?.(item.page); }}>
                 <Icon name={item.icon} />
                 <span>{item.label}</span>

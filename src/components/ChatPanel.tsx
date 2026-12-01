@@ -4,6 +4,14 @@ import type { ChatMessage, Me } from '../types';
 import { DocViewer } from './DocViewer';
 import { Icon } from './Icon';
 
+const ASK_EVENT = 'hr-chat-ask';
+
+/** 오른쪽 챗봇에 질문을 보내요 (챗봇 패널이 떠 있을 때만 동작) */
+// eslint-disable-next-line react-refresh/only-export-components
+export function askChatbot(text: string) {
+  window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: text }));
+}
+
 const SUGGESTIONS: Record<Me['role'], string[]> = {
   employee: ['승진심사 기준 알려줘', '광역시 1박 2일 출장비는?', '올해 연차 몇 개야?', '부모님 가족수당 받을 수 있어?', '결혼하면 경조금 얼마야?'],
   hr_admin: ['승진심사 기준 알려줘', '가족돌봄휴가는 며칠이야?', '병가 진단서 기준은?', '출장비 숙박 상한은?'],
@@ -91,7 +99,10 @@ export function ChatPanel({ me }: { me: Me }) {
     setLoading(true);
     try {
       const res = await sendChat(q);
-      setMessages((m) => [...m, { id: nextId.current++, from: 'bot', text: res.answer, citations: res.citations, refused: res.refused, documents: res.documents }]);
+      setMessages((m) => [...m, {
+        id: nextId.current++, from: 'bot', text: res.answer, citations: res.citations, refused: res.refused,
+        documents: res.documents, notes: res.notes, forms: res.forms, todos: res.todos,
+      }]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '알 수 없는 오류';
       setMessages((m) => [...m, { id: nextId.current++, from: 'bot', text: `답변을 가져오지 못했어요. ${msg}`, refused: true }]);
@@ -104,6 +115,15 @@ export function ChatPanel({ me }: { me: Me }) {
     e.preventDefault();
     ask(input);
   }
+
+  // 다른 화면(시연 페이지 등)에서 askChatbot() 으로 보낸 질문을 받아요
+  const askRef = useRef(ask);
+  useEffect(() => { askRef.current = ask; });
+  useEffect(() => {
+    const onAsk = (e: Event) => askRef.current((e as CustomEvent<string>).detail);
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  }, []);
 
   return (
     <section className="dock" aria-label="HR 챗봇">
@@ -141,11 +161,35 @@ export function ChatPanel({ me }: { me: Me }) {
             <div key={m.id} className="m a">
               <div className="bub">
                 {m.text}
-                {m.citations && m.citations.length > 0 && (
+                {((m.citations?.length ?? 0) > 0 || (m.notes?.length ?? 0) > 0) && (
                   <div className="cites">
-                    {m.citations.map((c) => (
+                    {m.citations?.map((c) => (
                       <span key={c.title} className="cite"><Icon name="doc" />{c.title}</span>
                     ))}
+                    {m.notes?.map((n) => (
+                      <span key={n.label} className={`note ${n.tone}`}>{n.tone === 'secure' && <Icon name="lock" />}{n.label}</span>
+                    ))}
+                  </div>
+                )}
+                {m.forms && m.forms.length > 0 && (
+                  <div className="forms" aria-label="서식">
+                    {m.forms.map((f) => {
+                      const body = (
+                        <>
+                          <span className="ico"><Icon name="file" /></span>
+                          <span className="t"><b>{f.title}</b>{f.code && <small>{f.code}</small>}</span>
+                        </>
+                      );
+                      return f.url
+                        ? <a key={f.title} className="form" href={f.url} download>{body}</a>
+                        : <div key={f.title} className="form">{body}</div>;
+                    })}
+                  </div>
+                )}
+                {m.todos && m.todos.length > 0 && (
+                  <div className="todos">
+                    <b>챙길 일</b>
+                    <ol>{m.todos.map((t) => <li key={t}>{t}</li>)}</ol>
                   </div>
                 )}
                 {m.documents && m.documents.length > 0 && (

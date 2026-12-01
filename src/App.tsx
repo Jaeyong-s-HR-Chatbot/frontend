@@ -10,6 +10,7 @@ import { Attendance } from './pages/hr/Attendance';
 import { ChatLogs } from './pages/hr/ChatLogs';
 import { Employees } from './pages/hr/Employees';
 import { Payroll } from './pages/hr/Payroll';
+import { DemoPage } from './pages/DemoPage';
 import { DocManager } from './pages/DocManager';
 import type { HrProps } from './pages/hr/props';
 import { Regulations } from './pages/hr/Regulations';
@@ -45,14 +46,21 @@ export default function App() {
 
   return me.role === 'hr_admin'
     ? <HrShell key={me.employee_id} me={me} onLogout={onLogout} />
-    : (
-      <div className="app">
-        <Sidebar me={me} onLogout={onLogout} />
-        <main className="main"><EmployeeDashboard me={me} today={today} /></main>
-        {/* key: 사용자가 바뀌면 대화 기록을 새로 시작 */}
-        <ChatPanel key={me.employee_id} me={me} />
-      </div>
-    );
+    : <EmployeeShell key={me.employee_id} me={me} onLogout={onLogout} />;
+}
+
+/** 임직원 화면: 대시보드와 AI 챗봇 시연만 화면이 있어요. key 로 사용자가 바뀌면 대화 기록을 새로 시작해요. */
+function EmployeeShell({ me, onLogout }: { me: Me; onLogout: () => void }) {
+  const [page, setPage] = useState<HrPage>('dashboard');
+  return (
+    <div className="app">
+      <Sidebar me={me} onLogout={onLogout} page={page} onNavigate={setPage} />
+      <main className="main">
+        {page === 'demo' ? <DemoPage me={me} /> : <EmployeeDashboard me={me} today={today} />}
+      </main>
+      <ChatPanel me={me} />
+    </div>
+  );
 }
 
 /** 인사팀(hr_admin) 화면: 왼쪽 메뉴로 ERP 화면을 오가요. 결재 처리 같은 변경은 목업이라 화면 상태에만 남아요. */
@@ -97,6 +105,7 @@ function HrShell({ me, onLogout }: { me: Me; onLogout: () => void }) {
         {page === 'regulations' && <Regulations {...props} />}
         {page === 'chatlogs' && <ChatLogs {...props} />}
         {page === 'docs' && <DocManager me={me} notify={notify} />}
+        {page === 'demo' && <DemoPage me={me} />}
       </main>
       <ChatPanel me={me} />
       <Toast msg={toast} />
