@@ -431,7 +431,12 @@ code { font-family: var(--num); background: var(--surface-2); border: 1px solid 
 .note.secure { background: var(--bad-soft); color: var(--bad); }
 .forms { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; white-space: normal; }
 .form { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); text-decoration: none; }
-a.form:hover { border-color: var(--blue); }
+a.form:hover, button.form:hover { border-color: var(--blue); }
+button.form { width: 100%; text-align: left; font: inherit; cursor: pointer; }
+.form .go { flex: none; font-size: 12px; font-weight: 500; color: var(--blue); }
+.form-page { margin: 0 auto 16px; max-width: 760px; }
+.form-page img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.form-page figcaption { text-align: center; font-size: 11.5px; color: var(--faint); margin-top: 6px; }
 .form .ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); flex: none; }
 .form .ico svg { width: 15px; height: 15px; }
 .form .t { flex: 1; min-width: 0; }
