@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { Nuri, nuriState } from './Nuri';
 import { sendChat, USE_MOCK } from '../api/client';
 import { LEVEL_LABEL, type ChatMessage, type FormRef, type Me } from '../types';
 import { DocViewer } from './DocViewer';
@@ -144,10 +145,7 @@ export function ChatPanel({ me }: { me: Me }) {
       />
       <header>
         <div className="bot">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#F2A516" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H6a2 2 0 0 1-2-2z" />
-            <path d="M9 10h.01M15 10h.01M9.5 13.5c1.5 1 3.5 1 5 0" />
-          </svg>
+          <Nuri state={nuriState(messages, loading)} />
         </div>
         <div>
           <b>누리 HR 도우미</b>
