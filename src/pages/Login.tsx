@@ -35,7 +35,7 @@ export function Login({ onLoggedIn }: { onLoggedIn: () => void }) {
       <div className="login-side">
         <div className="brand"><TrainMark /><div className="brand-text"><b>누리철도</b><small>HR PORTAL</small></div></div>
         <div className="login-hero">
-          <Nuri state="greet" size={190} decorative />
+          <Nuri state="greet" size={240} decorative />
           <h1>규정이 궁금할 때, 근거 조문까지 바로 확인하세요</h1>
           <p>연차, 수당, 출장, 교육, 복리후생 규정을 HR 도우미가 사내규정 원문을 찾아 답해요.</p>
         </div>
