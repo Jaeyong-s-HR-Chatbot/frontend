@@ -79,9 +79,11 @@ function useDockWidth() {
 
 export function ChatPanel({ me }: { me: Me }) {
   const dock = useDockWidth();
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: 0, from: 'bot', text: `안녕하세요, ${me.name} 님. 연차, 수당, 출장, 교육, 복리후생 규정을 물어보시면 근거 조문과 함께 알려드려요.` },
-  ]);
+  const greeting = (): ChatMessage => (
+    { id: 0, from: 'bot', text: `안녕하세요, ${me.name} 님. 연차, 수당, 출장, 교육, 복리후생 규정을 물어보시면 근거 조문과 함께 알려드려요.` });
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [greeting()]);
+  // 멀티턴: 서버가 준 대화 id를 다음 질문에 그대로 보내요 ("그럼 배우자는?"처럼 앞 대화를 이어 묻기)
+  const threadId = useRef<string | null>(null);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [openDoc, setOpenDoc] = useState<string | null>(null);
@@ -100,7 +102,8 @@ export function ChatPanel({ me }: { me: Me }) {
     setMessages((m) => [...m, { id: nextId.current++, from: 'user', text: q }]);
     setLoading(true);
     try {
-      const res = await sendChat(q);
+      const res = await sendChat(q, threadId.current);
+      if (res.thread_id) threadId.current = res.thread_id;
       setMessages((m) => [...m, {
         id: nextId.current++, from: 'bot', text: res.answer, citations: res.citations, refused: res.refused,
         documents: res.documents, notes: res.notes, forms: res.forms, todos: res.todos,
@@ -111,6 +114,14 @@ export function ChatPanel({ me }: { me: Me }) {
     } finally {
       setLoading(false);
     }
+  }
+
+  /** 새 대화: 화면과 대화 id를 비워서 서버가 앞 대화를 잊게 해요 */
+  function newChat() {
+    if (loading) return;
+    threadId.current = null;
+    setMessages([greeting()]);
+    setInput('');
   }
 
   function onSubmit(e: FormEvent) {
@@ -153,6 +164,8 @@ export function ChatPanel({ me }: { me: Me }) {
           <b>누리 HR 도우미</b>
           <small><span className={`dot ${USE_MOCK ? 'mock' : ''}`} />{USE_MOCK ? '예시 모드 · 미리 넣은 답변' : '사내규정 기반 답변 · 근거 조문 표시'}</small>
         </div>
+        <button type="button" className="new-chat" onClick={newChat} disabled={loading || messages.length <= 1}
+          title="앞 대화를 지우고 새로 물어봐요">새 대화</button>
       </header>
 
       <div className="msgs" ref={listRef} aria-live="polite">
