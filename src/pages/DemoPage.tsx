@@ -52,7 +52,7 @@ export function DemoPage({ me }: { me: Me }) {
           <button key={s.no} type="button" role="tab" aria-selected={step === s.no} className={`${s.tone} ${step === s.no ? 'on' : ''}`} onClick={() => setStep(s.no)}>
             <span className="dm-step-text"><small>STEP 0{s.no}</small>
             <b>{s.title}</b></span>
-            <Nuri state={STEP_NURI[s.no]} size={42} still={step !== s.no} decorative />
+            <Nuri state={STEP_NURI[s.no]} size={60} still={step !== s.no} decorative />
           </button>
         ))}
       </div>
