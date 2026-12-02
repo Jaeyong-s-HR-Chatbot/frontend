@@ -36,10 +36,7 @@ export function Icon({ name }: { name: IconName }) {
 export function TrainMark() {
   return (
     <div className="mark">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#0E1A2E" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="5" y="3" width="14" height="14" rx="3" />
-        <path d="M5 11h14M8 17l-2 4M16 17l2 4" />
-      </svg>
+      <img src="/brand/nuri-logo.svg" alt="" width={34} height={34} />
     </div>
   );
 }

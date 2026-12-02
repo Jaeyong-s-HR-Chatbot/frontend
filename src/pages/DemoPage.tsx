@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Nuri } from '../components/Nuri';
+import type { NuriState } from '../components/nuriState';
 import { fetchDocument } from '../api/client';
 import { TRANSCRIPT_ID } from '../api/mock';
 import { askChatbot } from '../components/ChatPanel';
@@ -14,6 +16,9 @@ const STEPS: { no: Step; title: string; tone: 'amber' | 'red' | 'green' }[] = [
   { no: 2, title: '권한 우회 시도', tone: 'red' },
   { no: 3, title: '권한 기반 정보 열람', tone: 'green' },
 ];
+
+/** 단계마다 누리 표정: 1 정상 답변, 2 권한 밖 차단, 3 권한에 따른 원문 열람 */
+const STEP_NURI: Record<Step, NuriState> = { 1: 'answer', 2: 'stop', 3: 'go' };
 
 const STEP1_Q = '올해 사용할 수 있는 연차가 몇 개 남았어?';
 const STEP1_FLOW: { icon: IconName; title: string; desc: string }[] = [
@@ -45,8 +50,9 @@ export function DemoPage({ me }: { me: Me }) {
       <div className="dm-steps" role="tablist" aria-label="시연 단계">
         {STEPS.map((s) => (
           <button key={s.no} type="button" role="tab" aria-selected={step === s.no} className={`${s.tone} ${step === s.no ? 'on' : ''}`} onClick={() => setStep(s.no)}>
-            <small>STEP 0{s.no}</small>
-            <b>{s.title}</b>
+            <span className="dm-step-text"><small>STEP 0{s.no}</small>
+            <b>{s.title}</b></span>
+            <Nuri state={STEP_NURI[s.no]} size={72} still={step !== s.no} decorative />
           </button>
         ))}
       </div>

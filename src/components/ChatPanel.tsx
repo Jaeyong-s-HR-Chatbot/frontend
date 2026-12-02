@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { Nuri } from './Nuri';
+import { msgState, nuriState } from './nuriState';
 import { sendChat, USE_MOCK } from '../api/client';
 import type { ChatMessage, Me } from '../types';
 import { DocViewer } from './DocViewer';
@@ -85,6 +87,7 @@ export function ChatPanel({ me }: { me: Me }) {
   const [loading, setLoading] = useState(false);
   const [openDoc, setOpenDoc] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const lastBotId = [...messages].reverse().find((m) => m.from === 'bot')?.id;
   const nextId = useRef(1);
 
   useEffect(() => {
@@ -142,10 +145,7 @@ export function ChatPanel({ me }: { me: Me }) {
       />
       <header>
         <div className="bot">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#F2A516" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H6a2 2 0 0 1-2-2z" />
-            <path d="M9 10h.01M15 10h.01M9.5 13.5c1.5 1 3.5 1 5 0" />
-          </svg>
+          <Nuri state={nuriState(messages, loading)} size={80} />
         </div>
         <div>
           <b>누리 HR 도우미</b>
@@ -159,6 +159,7 @@ export function ChatPanel({ me }: { me: Me }) {
             <div key={m.id} className="m u">{m.text}</div>
           ) : (
             <div key={m.id} className="m a">
+              <Nuri state={msgState(m)} size={62} still={m.id !== lastBotId || loading} decorative />
               <div className="bub">
                 {m.text}
                 {((m.citations?.length ?? 0) > 0 || (m.notes?.length ?? 0) > 0) && (
@@ -215,7 +216,7 @@ export function ChatPanel({ me }: { me: Me }) {
             </div>
           ),
         )}
-        {loading && <div className="m a"><div className="bub typing" aria-label="답변 작성 중"><i /><i /><i /></div></div>}
+        {loading && <div className="m a"><Nuri state="search" size={62} decorative /><div className="bub typing" aria-label="답변 작성 중"><i /><i /><i /></div></div>}
       </div>
 
       <div className="sugg">
