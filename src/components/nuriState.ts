@@ -10,6 +10,8 @@ export const NURI_LABEL: Record<NuriState, string> = {
 /** 봇 답변 하나의 누리 상태 */
 export function msgState(m: ChatMessage): NuriState {
   if (m.id === 0) return 'greet';
+  // 서버가 권한 때문에 막은 답(refusal: 'no_access')은 못 찾음이 아니라 멈춤
+  if ('refusal' in m && m.refusal === 'no_access') return 'stop';
   if (m.refused) return 'sorry';
   if (m.notes?.some((n) => n.tone === 'secure')) return 'stop';
   if (m.documents?.some((d) => d.view === 'original')) return 'go';
