@@ -145,7 +145,7 @@ export function ChatPanel({ me }: { me: Me }) {
       />
       <header>
         <div className="bot">
-          <Nuri state={nuriState(messages, loading)} size={64} />
+          <Nuri state={nuriState(messages, loading)} size={80} />
         </div>
         <div>
           <b>누리 HR 도우미</b>
@@ -159,7 +159,7 @@ export function ChatPanel({ me }: { me: Me }) {
             <div key={m.id} className="m u">{m.text}</div>
           ) : (
             <div key={m.id} className="m a">
-              <Nuri state={msgState(m)} size={50} still={m.id !== lastBotId || loading} decorative />
+              <Nuri state={msgState(m)} size={62} still={m.id !== lastBotId || loading} decorative />
               <div className="bub">
                 {m.text}
                 {((m.citations?.length ?? 0) > 0 || (m.notes?.length ?? 0) > 0) && (
@@ -216,7 +216,7 @@ export function ChatPanel({ me }: { me: Me }) {
             </div>
           ),
         )}
-        {loading && <div className="m a"><Nuri state="search" size={50} decorative /><div className="bub typing" aria-label="답변 작성 중"><i /><i /><i /></div></div>}
+        {loading && <div className="m a"><Nuri state="search" size={62} decorative /><div className="bub typing" aria-label="답변 작성 중"><i /><i /><i /></div></div>}
       </div>
 
       <div className="sugg">
