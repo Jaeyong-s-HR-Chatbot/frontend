@@ -52,6 +52,8 @@ export interface ChatResponse {
   forms?: FormRef[];
   /** 챙길 일 목록 */
   todos?: string[];
+  /** 대화 id. 다음 질문에 그대로 보내면 서버가 앞 대화를 이어서 이해해요 (멀티턴, 30분) */
+  thread_id?: string;
 }
 
 export interface AnswerNote {
