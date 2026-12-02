@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 262" style="overflow:visible" role="img" aria-label="누리 열람 허용"><defs><radialGradient id="bm57" cx=".32" cy=".22" r=".95"><stop offset="0" stop-color="#fff6c9"/><stop offset=".45" stop-color="#ffd95a"/><stop offset="1" stop-color="#f4b42c"/></radialGradient><linearGradient id="vm57" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecf9ff"/><stop offset="1" stop-color="#a6dcf6"/></linearGradient><clipPath id="cm57"><path d="M120 64 C198 64 214 84 214 150 C214 214 198 230 120 230 C42 230 26 214 26 150 C26 84 42 64 120 64 Z"/></clipPath><filter id="om57" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.6" result="d"/><feFlood flood-color="#22304a"/><feComposite in2="d" operator="in" result="ol"/><feMerge><feMergeNode in="ol"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="wm57" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="7" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="wh"/><feGaussianBlur in="d" stdDeviation="5" result="b"/><feOffset in="b" dy="5" result="bo"/><feFlood flood-color="#22304a" flood-opacity=".22"/><feComposite in2="bo" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="wh"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><style>.nr *{transform-box:view-box}.nr .ch,.nr .shd{transform-origin:120px 246px}.nr .bk{transform-origin:120px 133px}.nr .lp{transform-origin:120px 58px}.nr .hl{transform-origin:120px 50px}.nr .wave{transform-origin:196px 150px}
+@media (prefers-reduced-motion:no-preference){
+@keyframes n-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes n-shd{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.9)}}
+@keyframes n-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+@keyframes n-blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes n-glow{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.45;transform:scale(1.15)}}
+@keyframes n-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes n-look{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes n-lens{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,4px)}50%{transform:translate(-10px,0)}75%{transform:translate(-5px,-4px)}}
+@keyframes n-blinkl{0%,49%{opacity:1}50%,100%{opacity:.3}}
+@keyframes n-hop{0%,45%,100%{transform:translateY(0)}20%{transform:translateY(-10px)}}
+@keyframes n-hops{0%,45%,100%{transform:scaleX(1)}20%{transform:scaleX(.85)}}
+@keyframes n-doc{0%,45%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(4px,-6px) rotate(-6deg)}}
+@keyframes n-shake{0%,40%,100%{transform:translateX(0)}6%,18%,30%{transform:translateX(-5px)}12%,24%,36%{transform:translateX(5px)}}
+@keyframes n-raise{0%,45%,100%{transform:translateY(0)}10%,35%{transform:translateY(-8px)}}
+@keyframes n-flash{0%,49%{opacity:1}50%,100%{opacity:.25}}
+@keyframes n-jump{0%,70%,100%{transform:translateY(0) scale(1,1)}12%{transform:translateY(0) scale(1.06,.92)}32%{transform:translateY(-18px) scale(.96,1.05)}52%{transform:translateY(0) scale(1.04,.95)}62%{transform:translateY(0) scale(1,1)}}
+@keyframes n-jumps{0%,12%,52%,100%{transform:scaleX(1);opacity:.12}32%{transform:scaleX(.7);opacity:.07}}
+@keyframes n-swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+@keyframes n-droop{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(3px) rotate(-4deg)}}
+@keyframes n-sweat{0%{transform:translateY(-4px);opacity:0}20%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+@keyframes n-dim{0%,100%{opacity:.55}40%{opacity:1}45%{opacity:.4}55%{opacity:.9}}
+.a-greet .ch{animation:n-bob 1.8s ease-in-out infinite}.a-greet .shd{animation:n-shd 1.8s ease-in-out infinite}.a-greet .wave{animation:n-wave .9s ease-in-out infinite}.a-greet .bk{animation:n-blink 3.6s infinite}.a-greet .hl{animation:n-glow 1.8s ease-in-out infinite}
+.a-search .ch{animation:n-sway 2.4s ease-in-out infinite}.a-search .ey{animation:n-look 2.4s ease-in-out infinite}.a-search .bk{animation:n-blink 3s infinite}.a-search .fr{animation:n-lens 1.6s linear infinite}.a-search .lp{animation:n-blinkl .8s infinite}
+.a-answer .ch{animation:n-hop 2s ease-out infinite}.a-answer .shd{animation:n-hops 2s ease-out infinite}.a-answer .fr{transform-origin:214px 160px;animation:n-doc 2s ease-out infinite}.a-answer .bk{animation:n-blink 4s infinite}.a-answer .hl{animation:n-glow 2s ease-in-out infinite}
+.a-stop .ch{animation:n-shake 2.2s ease-in-out infinite}.a-stop .fr{animation:n-raise 2.2s ease-in-out infinite}.a-stop .lp{animation:n-flash .5s infinite}.a-stop .hl{animation:n-glow .5s infinite}
+.a-go .ch{animation:n-jump 1.6s ease-in-out infinite}.a-go .shd{animation:n-jumps 1.6s ease-in-out infinite}.a-go .fr{transform-origin:216px 154px;animation:n-swing .8s ease-in-out infinite}.a-go .hl{animation:n-glow 1.6s ease-in-out infinite}
+.a-sorry .ch{animation:n-droop 3s ease-in-out infinite}.a-sorry .sw{animation:n-sweat 1.6s ease-in infinite}.a-sorry .lp{animation:n-dim 2.4s infinite}.a-sorry .bk{animation:n-blink 3s infinite}
+}
+.paused .nr *{animation-play-state:paused!important}</style><g class="nr a-go"><ellipse class="shd" cx="120" cy="252" rx="80" ry="7" fill="#22304a" opacity=".12"/><g class="ch"><g><ellipse cx="28" cy="172" rx="13" ry="18" transform="rotate(22 28 172)" fill="url(#bm57)"/><ellipse cx="212" cy="160" rx="13" ry="18" transform="rotate(-18 212 160)" fill="url(#bm57)"/><circle cx="84" cy="230" r="13" fill="#3e5578"/><circle cx="84" cy="230" r="4.5" fill="#cfe3f2"/>
+<circle cx="156" cy="230" r="13" fill="#3e5578"/><circle cx="156" cy="230" r="4.5" fill="#cfe3f2"/>
+<g class="lp"><circle class="hl" cx="120" cy="50" r="20" fill="#2fbf71" opacity="0"/><rect x="99" y="56" width="42" height="12" rx="6" fill="#3e5578"/><path d="M105 58 A15 15 0 0 1 135 58 Z" fill="#2fbf71"/><ellipse cx="114" cy="50" rx="4" ry="2.6" transform="rotate(-30 114 50)" fill="#fff" opacity=".8"/></g>
+<path d="M120 64 C198 64 214 84 214 150 C214 214 198 230 120 230 C42 230 26 214 26 150 C26 84 42 64 120 64 Z" fill="url(#bm57)"/>
+<g clip-path="url(#cm57)"><rect x="20" y="196" width="200" height="40" fill="#4fb3ea"/><rect x="20" y="192" width="200" height="4" fill="#fff"/><path d="M190 70 Q222 150 190 230 H220 V70 Z" fill="#e08a00" opacity=".1"/></g>
+<circle cx="56" cy="211" r="6" fill="#fffbe6"/><circle cx="184" cy="211" r="6" fill="#fffbe6"/>
+<ellipse cx="74" cy="82" rx="22" ry="6.5" transform="rotate(-22 74 82)" fill="#fff" opacity=".75"/>
+<rect x="40" y="84" width="160" height="102" rx="48" fill="#fff"/>
+<rect x="45" y="89" width="150" height="92" rx="43" fill="url(#vm57)"/>
+<ellipse cx="170" cy="112" rx="4.5" ry="15" transform="rotate(-38 170 112)" fill="#fff" opacity=".6"/>
+<ellipse cx="76" cy="156" rx="11" ry="6.5" fill="#ff8fa3" opacity=".6"/><ellipse cx="164" cy="156" rx="11" ry="6.5" fill="#ff8fa3" opacity=".6"/><g class="ey"><g class="bk"><path d="M86 136 Q98 118 110 136 Q98 127 86 136 Z" fill="#22304a"/><path d="M130 136 Q142 118 154 136 Q142 127 130 136 Z" fill="#22304a"/></g></g><path d="M109 155 Q120 175 131 155 Q120 158 109 155 Z" fill="#22304a"/><path d="M114 165 Q120 161 126 165 Q120 170 114 165 Z" fill="#ff8fa3"/><g class="fr"><rect x="213.5" y="110" width="5" height="50" rx="2.5" fill="#3e5578"/><circle cx="216" cy="98" r="24" fill="#fff"/><circle cx="216" cy="98" r="20" fill="#2fbf71"/><path d="M205 98 L212 105 L227 90" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="216" cy="154" r="10.5" fill="url(#bm57)"/></g></g></g></g></svg>
