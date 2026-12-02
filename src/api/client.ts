@@ -89,13 +89,14 @@ export function logout() {
   setToken(null);
 }
 
-/** POST /chat → 답변 + 근거 조문 */
-export async function sendChat(message: string): Promise<ChatResponse> {
+/** POST /chat → 답변 + 근거 조문. threadId를 넘기면 같은 대화로 이어져요 (멀티턴) */
+export async function sendChat(message: string, threadId?: string | null): Promise<ChatResponse> {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 700));
     return mockChat(message, mockMeOrDefault());
   }
-  return request<ChatResponse>('/chat', { method: 'POST', body: JSON.stringify({ message }) });
+  const body = threadId ? { message, thread_id: threadId } : { message };
+  return request<ChatResponse>('/chat', { method: 'POST', body: JSON.stringify(body) });
 }
 
 /**
