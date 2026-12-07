@@ -39,6 +39,16 @@ export interface DocRef {
 }
 
 /** POST /chat 응답 */
+/** 인사팀 집계 결과 표. 값은 화면에 그대로 찍는 글자예요 */
+export interface AdminTable {
+  title: string;
+  columns: string[];
+  rows: string[][];
+  /** 건수 중 표에 담지 못한 수 */
+  more: number;
+  footnotes: string[];
+}
+
 export interface ChatResponse {
   answer: string;
   citations: Citation[];
@@ -54,6 +64,8 @@ export interface ChatResponse {
   todos?: string[];
   /** 대화 id. 다음 질문에 그대로 보내면 서버가 앞 대화를 이어서 이해해요 (멀티턴, 30분) */
   thread_id?: string;
+  /** 인사팀 집계 질문일 때만. 있으면 answer에는 글자 목록이 빠져 있어요 */
+  table?: AdminTable | null;
 }
 
 export interface AnswerNote {
@@ -90,6 +102,7 @@ export interface ChatMessage {
   notes?: AnswerNote[];
   forms?: FormRef[];
   todos?: string[];
+  table?: AdminTable | null;
 }
 
 /**

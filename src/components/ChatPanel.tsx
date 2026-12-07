@@ -6,6 +6,8 @@ import { LEVEL_LABEL, type ChatMessage, type FormRef, type Me } from '../types';
 import { DocViewer } from './DocViewer';
 import { FormViewer } from './FormViewer';
 import { Icon } from './Icon';
+import { AnswerTable } from './AnswerTable';
+import { splitKeyValues } from './highlight';
 
 const ASK_EVENT = 'hr-chat-ask';
 
@@ -95,7 +97,11 @@ export function ChatPanel({ me }: { me: Me }) {
   const nextId = useRef(1);
 
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+    const list = listRef.current;
+    if (!list) return;
+    // 표가 붙은 답변은 길어서 끝이 아니라 시작 부분을 보여줘요
+    const answer = !loading && messages[messages.length - 1]?.table ? (list.lastElementChild as HTMLElement) : null;
+    list.scrollTo({ top: answer ? answer.offsetTop - list.offsetTop - 12 : list.scrollHeight });
   }, [messages, loading]);
 
   async function ask(text: string) {
@@ -109,7 +115,7 @@ export function ChatPanel({ me }: { me: Me }) {
       if (res.thread_id) threadId.current = res.thread_id;
       setMessages((m) => [...m, {
         id: nextId.current++, from: 'bot', text: res.answer, citations: res.citations, refused: res.refused,
-        documents: res.documents, notes: res.notes, forms: res.forms, todos: res.todos,
+        documents: res.documents, notes: res.notes, forms: res.forms, todos: res.todos, table: res.table,
       }]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '알 수 없는 오류';
@@ -173,10 +179,11 @@ export function ChatPanel({ me }: { me: Me }) {
           m.from === 'user' ? (
             <div key={m.id} className="m u">{m.text}</div>
           ) : (
-            <div key={m.id} className="m a">
+            <div key={m.id} className={`m a${m.table ? ' wide' : ''}`}>
               <Nuri state={msgState(m)} size={62} still={m.id !== lastBotId || loading} decorative />
               <div className="bub">
-                {m.text}
+                {m.refused ? m.text : splitKeyValues(m.text).map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p))}
+                {m.table && <AnswerTable table={m.table} />}
                 {((m.citations?.length ?? 0) > 0 || (m.notes?.length ?? 0) > 0) && (
                   <div className="cites">
                     {m.citations?.map((c) => (
