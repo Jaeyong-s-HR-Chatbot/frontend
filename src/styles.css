@@ -120,9 +120,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .dock-resize:hover::after, .dock-resize:focus-visible::after, body.resizing .dock-resize::after { background: var(--blue); }
 .dock-resize:focus-visible { outline: none; }
 body.resizing { cursor: col-resize; user-select: none; }
-.dock header { display: flex; align-items: center; gap: 11px; padding: 20px 22px 16px; border-bottom: 1px solid var(--line); }
-.bot { width: 80px; height: 88px; display: grid; place-items: center; flex: none; }
-.bot .nuri { display: block; width: 80px; height: auto; overflow: visible; }
+.dock header { display: flex; align-items: center; gap: 11px; padding: 10px 22px; border-bottom: 1px solid var(--line); }
 .dock header b { display: block; font-size: 15.5px; font-weight: 600; }
 .dock header small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11.5px; }
 .dock header .new-chat { margin-left: auto; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font-size: 12px; cursor: pointer; }
