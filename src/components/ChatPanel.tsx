@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { Nuri } from './Nuri';
-import { msgState, nuriState } from './nuriState';
+import { msgState } from './nuriState';
 import { sendChat, USE_MOCK } from '../api/client';
 import { LEVEL_LABEL, type ChatMessage, type FormRef, type Me } from '../types';
 import { DocViewer } from './DocViewer';
@@ -163,9 +163,6 @@ export function ChatPanel({ me }: { me: Me }) {
         onKeyDown={dock.onKeyDown}
       />
       <header>
-        <div className="bot">
-          <Nuri state={nuriState(messages, loading)} size={80} />
-        </div>
         <div>
           <b>누리 HR 도우미</b>
           <small><span className={`dot ${USE_MOCK ? 'mock' : ''}`} />{USE_MOCK ? '예시 모드 · 미리 넣은 답변' : '사내규정 기반 답변 · 근거 조문 표시'}</small>
