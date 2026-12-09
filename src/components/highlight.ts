@@ -7,7 +7,8 @@ const KEY = new RegExp(
     String.raw`\d{4}-\d{2}-\d{2}`,
     String.raw`(?:${NUM}\s?(?:억|천만|백만|십만|만|천)\s?)+(?:${NUM}\s?)?원`,
     String.raw`${NUM}\s?(?:억|천만|백만|십만|만|천)?\s?원`,
-    String.raw`${NUM}\s?(?:%|퍼센트|일분|일|개월|주일|주|시간|박|회|배|명|개|세)`,
+    String.raw`[-−]?${NUM}\s?(?:%|퍼센트)`,  // 수익률 -0.81%는 마이너스까지 굵게
+    String.raw`${NUM}\s?(?:일분|일|개월|주일|주|시간|박|회|배|명|개|세)`,
     String.raw`(?!\d{4}년)${NUM}\s?년`,
   ].join('|') + ')' + BOUND,
   'g',
