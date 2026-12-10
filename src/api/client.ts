@@ -17,6 +17,14 @@ function setToken(token: string | null) {
   try { if (token) localStorage.setItem(TOKEN_KEY, token); else localStorage.removeItem(TOKEN_KEY); } catch { /* 저장 못 해도 화면은 동작 */ }
 }
 
+const LOGIN_FAILED = '사번 또는 비밀번호가 맞지 않아요.';
+
+/** 401 문구: 토큰을 들고 있다가 거절되면 만료, 토큰 없이 거절되면 로그인 필요 */
+function unauthorized(hadToken: boolean): Error {
+  setToken(null);
+  return new Error(hadToken ? '로그인이 만료됐어요. 다시 로그인해 주세요.' : '로그인이 필요해요. 다시 로그인해 주세요.');
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
@@ -28,8 +36,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   });
   if (res.status === 401) {
-    setToken(null);
-    throw new Error('로그인이 만료됐어요. 다시 로그인해 주세요.');
+    // 로그인 요청의 401은 사번·비밀번호가 틀린 것 (전엔 '만료'로 보여서 헷갈렸어요)
+    if (path === '/auth/login') throw new Error(LOGIN_FAILED);
+    throw unauthorized(!!token);
   }
   if (!res.ok) throw new Error(`서버 응답 오류 (${res.status})`);
   if (res.status === 204) return undefined as T;
@@ -59,7 +68,7 @@ function setMockEmp(empId: string) {
 async function mockLoginById(username: string, password: string): Promise<void> {
   await new Promise((r) => setTimeout(r, 300));
   const empId = username.trim().toUpperCase();
-  if (!MOCK_ACCOUNTS[empId] || password !== MOCK_PASSWORD) throw new Error('사번 또는 비밀번호가 맞지 않아요.');
+  if (!MOCK_ACCOUNTS[empId] || password !== MOCK_PASSWORD) throw new Error(LOGIN_FAILED);
   setMockEmp(empId);
 }
 
@@ -108,10 +117,7 @@ export async function fetchFormPage(formId: string, n: number): Promise<string> 
   const res = await fetch(`${API_URL}/forms/${encodeURIComponent(formId)}/pages/${n}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
-  if (res.status === 401) {
-    setToken(null);
-    throw new Error('로그인이 만료됐어요. 다시 로그인해 주세요.');
-  }
+  if (res.status === 401) throw unauthorized(!!token);
   if (!res.ok) throw new Error(`서버 응답 오류 (${res.status})`);
   return URL.createObjectURL(await res.blob());
 }
@@ -158,7 +164,7 @@ export async function uploadDocument(file: File, input: UploadInput, onProgress?
     if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100)); };
     xhr.onload = () => {
-      if (xhr.status === 401) { setToken(null); reject(new Error('로그인이 만료됐어요. 다시 로그인해 주세요.')); }
+      if (xhr.status === 401) reject(unauthorized(!!token));
       else if (xhr.status >= 200 && xhr.status < 300) resolve(JSON.parse(xhr.responseText) as DocumentMeta);
       else reject(new Error(`서버 응답 오류 (${xhr.status})`));
     };
