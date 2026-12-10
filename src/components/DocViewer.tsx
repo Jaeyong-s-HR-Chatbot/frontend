@@ -17,11 +17,21 @@ function watermark(me: Me) {
 
 function Seg({ s }: { s: DocSegment }) {
   if ('text' in s) return <>{s.text}</>;
-  const label = `${LEVEL_LABEL[s.level]} 이상`;
+  const who = `${LEVEL_LABEL[s.level]} 이상`;
+  if (s.lines) {
+    // 발언 통째 가림: 원래 길이에 맞춰 1~3줄 높이의 점선 상자
+    return (
+      <span className={`redact-block l${s.lines}`} title={`${who}만 볼 수 있어요`}>
+        <span aria-hidden="true">🔒 비공개 발언</span>
+        <span className="sr">가린 발언, {who} 열람 가능</span>
+      </span>
+    );
+  }
+  // 이름·부서 같은 짧은 가림: 문장 안의 연한 칩
   return (
-    <span className="redact" title={`${LEVEL_LABEL[s.level]} 이상만 볼 수 있어요`}>
-      <span aria-hidden="true">{label}</span>
-      <span className="sr">가린 내용, {label} 열람 가능</span>
+    <span className="redact-chip" title={`${who}만 볼 수 있어요`}>
+      <span aria-hidden="true">비공개</span>
+      <span className="sr">가린 정보, {who} 열람 가능</span>
     </span>
   );
 }
@@ -56,7 +66,7 @@ export function DocViewer({ docId, me, onClose }: { docId: string; me: Me; onClo
           <span className={`dv-ico ${doc?.confidential ? 'sec' : ''}`}><Icon name={doc && !doc.confidential ? 'file' : 'lock'} /></span>
           <div className="dv-title">
             <b id="docview-title">{doc?.title ?? '문서 불러오는 중'}</b>
-            {doc && <small>{doc.doc_no} · {doc.owner_dept} · {doc.issued_at}</small>}
+            {doc && <small>{[doc.doc_no, doc.owner_dept, doc.issued_at].filter(Boolean).join(' · ')}</small>}
           </div>
           {doc?.confidential && <span className="lv sec">보안</span>}
           <button type="button" className="dv-close" onClick={close} aria-label="닫기"><Icon name="x" /></button>

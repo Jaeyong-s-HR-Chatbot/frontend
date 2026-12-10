@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as Reac
 import { Nuri } from './Nuri';
 import { msgState } from './nuriState';
 import { sendChat, USE_MOCK } from '../api/client';
-import { LEVEL_LABEL, type ChatMessage, type FormRef, type Me } from '../types';
+import { type ChatMessage, type FormRef, type Me } from '../types';
 import { DocViewer } from './DocViewer';
 import { FormViewer } from './FormViewer';
 import { Icon } from './Icon';
@@ -114,7 +114,7 @@ export function ChatPanel({ me }: { me: Me }) {
       const res = await sendChat(q, threadId.current);
       if (res.thread_id) threadId.current = res.thread_id;
       setMessages((m) => [...m, {
-        id: nextId.current++, from: 'bot', text: res.answer, citations: res.citations, refused: res.refused,
+        id: nextId.current++, from: 'bot', text: res.answer, citations: res.citations, refused: res.refused, refusal: res.refusal,
         documents: res.documents, notes: res.notes, forms: res.forms, todos: res.todos, table: res.table,
       }]);
     } catch (err) {
@@ -230,7 +230,7 @@ export function ChatPanel({ me }: { me: Me }) {
                         </span>
                         <div className="t">
                           <b>{d.title}</b>
-                          <small>{d.confidential && d.view !== 'original' && <span className="lv sec">보안</span>}{d.view === 'original' ? '원본 열람 가능' : `보안등급에 맞춰 일부 가림${d.level ? ` · ${LEVEL_LABEL[d.level]} 이상 원본` : ''}`}</small>
+                          <small>{d.confidential && d.view !== 'original' && <span className="lv sec">보안</span>}{d.view === 'original' ? '원본 열람 가능' : '권한에 맞춰 일부 가림 · 원문은 담당자만'}</small>
                         </div>
                         <button type="button" onClick={() => setOpenDoc(d.doc_id)} aria-label={`${d.title} 문서 보기`}>문서 보기</button>
                       </div>
@@ -238,7 +238,9 @@ export function ChatPanel({ me }: { me: Me }) {
                   </div>
                 )}
                 {m.refused && (
-                  <div className="cites"><span className="cite refuse"><Icon name="alert" />근거 조문 없음 · 인사팀 확인 필요</span></div>
+                  <div className="cites">{m.refusal === 'no_access'
+                    ? <span className="cite refuse"><Icon name="lock" />담당 업무 밖 문서 · 열람 권한 없음</span>
+                    : <span className="cite refuse"><Icon name="alert" />근거 조문 없음 · 인사팀 확인 필요</span>}</div>
                 )}
               </div>
             </div>
