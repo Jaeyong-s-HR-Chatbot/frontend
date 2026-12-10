@@ -54,6 +54,8 @@ export interface ChatResponse {
   citations: Citation[];
   /** 근거 조문을 못 찾아서 답을 거절했는지 */
   refused: boolean;
+  /** 거절 이유. no_access면 권한 때문에 막힌 것 */
+  refusal?: 'no_access' | null;
   /** 관련 기밀문서 (없으면 빈 배열) */
   documents?: DocRef[];
   /** 답변을 만들 때 쓴 것 표시 (예: 본인 조회, 직급 반영, 기밀 발언 제외) */
@@ -98,6 +100,7 @@ export interface ChatMessage {
   text: string;
   citations?: Citation[];
   refused?: boolean;
+  refusal?: 'no_access' | null;
   documents?: DocRef[];
   notes?: AnswerNote[];
   forms?: FormRef[];
@@ -109,7 +112,7 @@ export interface ChatMessage {
  * 문서 조각. 서버가 사용자 등급에 맞춰 가공해서 보내요.
  * 가린 부분은 원문 대신 { redacted, level }만 와요 (원문은 브라우저로 오지 않음).
  */
-export type DocSegment = { text: string } | { redacted: true; level: SecurityLevel };
+export type DocSegment = { text: string } | { redacted: true; level: SecurityLevel; lines?: 1 | 2 | 3 | null };
 
 export type DocBlock =
   | { type: 'p'; segments: DocSegment[] }
